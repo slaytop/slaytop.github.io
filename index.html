@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SlayTop — Официальный магазин сервера</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0c0e0f;
+      --card: #141719;
+      --card-2: #191d20;
+      --border: #23282c;
+      --text: #f3f4f6;
+      --muted: #8b949e;
+      --green: #22c55e;
+      --green-hover: #16a34a;
+      --green-soft: rgba(34, 197, 94, 0.14);
+      --gold: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+    button, input { font-family: inherit; outline: none; }
+    button { cursor: pointer; border: none; }
+    .container { max-width: 1420px; margin: 0 auto; padding: 0 28px; }
+
+    /* Шапка без иконки */
+    .navbar { padding: 20px 0; background: var(--bg); }
+    .navbar-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+      padding: 16px 28px; display: flex; align-items: center; justify-content: space-between; gap: 20px;
+    }
+    .logo-wrap { text-decoration: none; }
+    .logo-main { display: block; font-size: 24px; font-weight: 900; letter-spacing: 0.8px; color: var(--text); line-height: 1.1; }
+    .logo-main span { color: var(--green); }
+    .logo-sub { display: block; font-size: 12px; color: var(--muted); font-weight: 500; margin-top: 2px; }
+
+    .nav-menu { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
+    .nav-item {
+      background: none; color: var(--muted); font-size: 15px; font-weight: 600;
+      transition: 0.2s; display: inline-flex; align-items: center; gap: 8px;
+    }
+    .nav-item:hover, .nav-item.active { color: var(--text); }
+    .nav-item.admin-pill {
+      background: var(--green-soft); border: 1px solid var(--green); color: var(--green);
+      padding: 8px 16px; border-radius: 12px;
+    }
+    .pill-cnt {
+      background: var(--green); color: #04180b; font-size: 12px; font-weight: 800;
+      padding: 1px 8px; border-radius: 99px;
+    }
+
+    /* Виджет онлайна */
+    .online-box { min-width: 190px; }
+    .online-row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 700; }
+    .dot-live {
+      width: 9px; height: 9px; border-radius: 50%; background: var(--green);
+      box-shadow: 0 0 10px var(--green); display: inline-block; margin-right: 8px;
+    }
+    .online-track { height: 6px; background: #22272b; border-radius: 99px; margin-top: 8px; overflow: hidden; }
+    .online-fill { height: 100%; background: var(--green); border-radius: 99px; transition: width 0.5s; }
+
+    /* Огромный баннер */
+    .hero { padding: 8px 0 24px; }
+    .hero-banner {
+      position: relative; border-radius: 26px; overflow: hidden;
+      border: 1px solid var(--border); min-height: 360px;
+      background: linear-gradient(105deg, #101613 0%, #15221b 50%, #0e1812 100%);
+      display: flex; align-items: center; padding: 56px 54px;
+    }
+    .hero-art-bg { position: absolute; right: 0; top: 0; bottom: 0; width: 58%; opacity: 0.9; pointer-events: none; }
+    .hero-art-bg svg { width: 100%; height: 100%; object-fit: cover; }
+    .hero-content { position: relative; z-index: 2; max-width: 640px; }
+    .hero-h1 { font-size: 48px; font-weight: 900; line-height: 1.12; letter-spacing: -0.5px; }
+    .hero-p { font-size: 18px; color: #cbd5e1; margin: 14px 0 28px; font-weight: 500; }
+    .hero-tag {
+      display: inline-block; background: var(--green); color: #04180b;
+      font-weight: 800; font-size: 14px; padding: 9px 18px; border-radius: 12px;
+    }
+    .ip-corner-btn {
+      position: absolute; right: 28px; bottom: 28px; z-index: 3;
+      background: rgba(15, 18, 20, 0.92); border: 1px solid var(--border); color: var(--text);
+      padding: 15px 24px; border-radius: 16px; font-size: 16px; font-weight: 800;
+      display: flex; align-items: center; gap: 12px; transition: 0.2s;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    }
+    .ip-corner-btn:hover { border-color: var(--green); transform: translateY(-2px); }
+    .ip-badge { background: var(--green-soft); color: var(--green); font-size: 12px; padding: 4px 10px; border-radius: 8px; }
+    /* Крупная лента «Последние покупки» */
+    .recent-wrap { padding: 8px 0 28px; }
+    .recent-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 24px; padding: 26px 28px;
+    }
+    .recent-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+    .recent-head h2 { font-size: 22px; font-weight: 800; }
+    .recent-total { font-size: 14px; color: var(--muted); font-weight: 600; }
+    .recent-total span { color: var(--text); font-weight: 800; }
+    .recent-row { display: grid; grid-template-columns: repeat(8, 1fr); gap: 14px; }
+    .recent-card {
+      background: #0e1012; border: 1px solid var(--border); border-radius: 16px;
+      padding: 16px 12px; text-align: center; transition: 0.2s;
+    }
+    .recent-card:hover { border-color: #363d42; transform: translateY(-2px); }
+    .recent-card svg { width: 54px; height: 54px; margin-bottom: 8px; }
+    .recent-user { font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .recent-time { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* Магазин (левая панель + крупные карточки 3 в ряд) */
+    .shop-wrap { padding: 14px 0 70px; }
+    .shop-title { font-size: 32px; font-weight: 900; }
+    .shop-sub { font-size: 15px; color: var(--muted); margin-top: 4px; }
+    .shop-cols {
+      display: grid; grid-template-columns: 300px 1fr; gap: 28px; margin-top: 26px; align-items: start;
+    }
+    .sidebar-panel {
+      background: var(--card); border: 1px solid var(--border); border-radius: 24px; padding: 22px;
+    }
+    .side-block + .side-block { margin-top: 24px; }
+    .side-lbl { font-size: 13px; font-weight: 700; color: var(--muted); margin-bottom: 12px; }
+    .side-btn {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      background: #0e1012; border: 1px solid var(--border); color: var(--text);
+      padding: 14px 18px; border-radius: 14px; font-size: 15px; font-weight: 700;
+      margin-bottom: 10px; transition: 0.2s;
+    }
+    .side-btn:hover { border-color: #384046; }
+    .side-btn.active { background: var(--green-soft); border-color: var(--green); color: var(--green); }
+    .check-pill {
+      width: 20px; height: 20px; border-radius: 50%; background: var(--green); color: #04180b;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 900;
+    }
+
+    /* Крупные карточки товаров */
+    .cards-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .item-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 24px;
+      padding: 24px; display: flex; flex-direction: column; justify-content: space-between;
+      transition: 0.25s; position: relative; min-height: 320px;
+    }
+    .item-card:hover { transform: translateY(-5px); border-color: #384147; background: var(--card-2); }
+    .item-card.max-card { border-color: rgba(245, 158, 11, 0.55); box-shadow: 0 0 30px rgba(245, 158, 11, 0.14); }
+    .max-ribbon {
+      position: absolute; top: 16px; right: 16px;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #fff; font-size: 11px; font-weight: 800; padding: 4px 11px; border-radius: 99px;
+    }
+    .item-art {
+      height: 155px; display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(circle, rgba(255,255,255,0.04), transparent 72%);
+      border-radius: 18px; margin-bottom: 18px; cursor: pointer;
+    }
+    .item-art svg { width: 118px; height: 118px; transition: transform 0.25s; }
+    .item-card:hover .item-art svg { transform: scale(1.08); }
+    .item-name { font-size: 20px; font-weight: 800; margin-bottom: 4px; cursor: pointer; }
+    .item-desc { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+    .item-bottom { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .item-price { font-size: 21px; font-weight: 900; }
+    .btn-acquire {
+      background: var(--green); color: #04180b; font-weight: 800; font-size: 14px;
+      padding: 12px 22px; border-radius: 12px; transition: 0.2s;
+    }
+    .btn-acquire:hover { background: var(--green-hover); color: #fff; }
+
+    /* Подвал и модальные окна */
+    .footer { padding: 20px 0 46px; }
+    .footer-inner {
+      background: var(--card); border: 1px solid var(--border); border-radius: 24px;
+      padding: 28px 34px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 24px;
+    }
+    .footer-nav { display: flex; gap: 24px; font-size: 14px; font-weight: 600; color: var(--muted); }
+    .footer-nav button { background: none; color: inherit; font-size: inherit; font-weight: inherit; }
+    .footer-nav button:hover { color: var(--text); }
+    .footer-note { max-width: 360px; font-size: 12px; color: var(--muted); }
+
+    .modal {
+      position: fixed; inset: 0; z-index: 100; background: rgba(0, 0, 0, 0.82);
+      display: none; align-items: center; justify-content: center; padding: 18px;
+    }
+    .modal.open { display: flex; }
+    .modal-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 24px;
+      padding: 28px; width: 100%; max-width: 480px; position: relative; max-height: 90vh; overflow-y: auto;
+    }
+    .modal-box.wide { max-width: 680px; }
+    .close-x {
+      position: absolute; top: 18px; right: 18px; background: #22272b; color: var(--text);
+      width: 34px; height: 34px; border-radius: 50%; font-weight: 800;
+    }
+    .field-lbl { display: block; font-size: 13px; color: var(--muted); margin: 14px 0 6px; font-weight: 600; }
+    .field-inp {
+      width: 100%; background: #0c0e0f; border: 1px solid var(--border); color: var(--text);
+      padding: 13px 16px; border-radius: 12px; font-size: 15px;
+    }
+    .field-inp:focus { border-color: var(--green); }
+    .btn-block { width: 100%; margin-top: 16px; padding: 14px; font-size: 15px; }
+    .order-card { background: #0e1012; border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-top: 14px; font-size: 14px; }
+    .order-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .status-wait { color: #facc15; font-weight: 700; font-size: 13px; }
+    .status-done { color: var(--green); font-weight: 700; font-size: 13px; }
+    .admin-reply-box { background: var(--green-soft); border: 1px solid rgba(34, 197, 94, 0.35); color: #dcfce7; padding: 12px 14px; border-radius: 12px; margin-top: 10px; }
+    .reply-row { display: flex; gap: 10px; margin-top: 12px; }
+    .reply-row input { flex: 1; }
+    .toast { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(80px); background: #1f2428; border: 1px solid var(--green); color: #fff; padding: 12px 24px; border-radius: 14px; font-size: 14px; font-weight: 600; z-index: 200; transition: 0.3s; opacity: 0; }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+    @media (max-width: 1120px) { .recent-row { grid-template-columns: repeat(4, 1fr); } .cards-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 860px) { .shop-cols { grid-template-columns: 1fr; } .hero-h1 { font-size: 34px; } .ip-corner-btn { position: static; margin-top: 20px; } }
+    @media (max-width: 560px) { .cards-grid { grid-template-columns: 1fr; } .recent-row { grid-template-columns: repeat(2, 1fr); } }
+  </style>
+</head>
+<body>
+
+  <!-- Крупная шапка без левой иконки -->
+  <header class="navbar">
+    <div class="container">
+      <div class="navbar-box">
+        <a href="#" class="logo-wrap">
+          <span class="logo-main">SLAY<span>TOP</span></span>
+          <span class="logo-sub">Официальный магазин</span>
+        </a>
+
+        <nav class="nav-menu">
+          <button class="nav-item active" onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">Магазин</button>
+          <button class="nav-item" id="btn-rules">Правила</button>
+          <button class="nav-item" id="btn-my-orders">
+            <span>Мои заявки</span>
+            <span class="pill-cnt" id="my-orders-badge" style="display:none;">0</span>
+          </button>
+          <button class="nav-item admin-pill" id="btn-admin-orders" style="display:none;">
+            <span>Заявки игроков</span>
+            <span class="pill-cnt" id="admin-orders-badge">0</span>
+          </button>
+          <button class="nav-item" id="btn-admin-login">Вход</button>
+        </nav>
+
+        <div class="online-box">
+          <div class="online-row">
+            <span><span class="dot-live"></span>Онлайн</span>
+            <span id="online-count">...</span>
+          </div>
+          <div class="online-track">
+            <div class="online-fill" id="online-fill" style="width: 35%;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Огромный главный баннер с иллюстрацией сервера и IP в углу -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-banner">
+        <div class="hero-art-bg">
+          <svg viewBox="0 0 800 400" preserveAspectRatio="xMaxYMid slice">
+            <defs>
+              <linearGradient id="sky_g" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#141e19" stop-opacity="0"/>
+                <stop offset="100%" stop-color="#22c55e" stop-opacity="0.22"/>
+              </linearGradient>
+            </defs>
+            <rect width="800" height="400" fill="url(#sky_g)"/>
+            <polygon points="360,400 500,150 640,400" fill="#18261f"/>
+            <polygon points="520,400 660,110 800,400" fill="#1d3026"/>
+            <polygon points="660,110 622,180 650,170 665,190 698,180" fill="#34d399" opacity="0.55"/>
+            <rect x="430" y="210" width="90" height="190" fill="#121a16" stroke="#22c55e" stroke-opacity="0.25" stroke-width="2"/>
+            <polygon points="420,210 475,155 530,210" fill="#166534"/>
+            <rect x="462" y="245" width="26" height="32" rx="4" fill="#22c55e" opacity="0.7"/>
+            <circle cx="690" cy="80" r="34" fill="#22c55e" opacity="0.18"/>
+          </svg>
+        </div>
+
+        <div class="hero-content">
+          <h1 class="hero-h1">Создай свою легенду в мире SlayTop.</h1>
+          <p class="hero-p">Империи не рождаются — их строят. Выбирай привилегии и услуги, заходи на сервер и побеждай!</p>
+          <span class="hero-tag">Версия 1.21.4 • Пиратка и Лицензия</span>
+        </div>
+
+        <button class="ip-corner-btn" id="copy-ip">
+          <span>mc.slaytop.vcraft.top:25162</span>
+          <span class="ip-badge">Копировать</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Крупная лента «Последние покупки» -->
+  <section class="recent-wrap">
+    <div class="container">
+      <div class="recent-box">
+        <div class="recent-head">
+          <h2>Последние покупки</h2>
+          <div class="recent-total">Всего покупок: <span id="total-purchases">148</span></div>
+        </div>
+        <div class="recent-row" id="recent-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Основной магазин (левая панель + крупные карточки 3 в ряд) -->
+  <main class="shop-wrap" id="shop">
+    <div class="container">
+      <h2 class="shop-title">Покупка товаров</h2>
+      <p class="shop-sub">Выберите нужный товар, укажите ник и Telegram и получите ответ администратора</p>
+
+      <div class="shop-cols">
+        <aside class="sidebar-panel">
+          <div class="side-block">
+            <div class="side-lbl">Выберите сервер</div>
+            <button class="side-btn active">
+              <span>Выживание / Гриферский</span>
+              <span class="check-pill">✓</span>
+            </button>
+          </div>
+          <div class="side-block">
+            <div class="side-lbl">Выберите категорию</div>
+            <button class="side-btn active" data-cat="all"><span>Все товары</span></button>
+            <button class="side-btn" data-cat="ranks"><span>Привилегии</span></button>
+            <button class="side-btn" data-cat="services"><span>Услуги</span></button>
+          </div>
+        </aside>
+
+        <div>
+          <div class="cards-grid" id="products-grid"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Подвал -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div>
+          <span class="logo-main">SLAY<span>TOP</span></span>
+          <span class="logo-sub">© 2026 Все права защищены.</span>
+        </div>
+        <div class="footer-nav">
+          <button onclick="window.scrollTo({top:0,behavior:'smooth'})">Главная</button>
+          <button onclick="document.getElementById('btn-rules').click()">Правила</button>
+          <button onclick="document.getElementById('btn-my-orders').click()">Мои заявки</button>
+        </div>
+        <div class="footer-note">SlayTop не связан с Mojang AB. Все средства идут на развитие проекта и оплату игрового оборудования.</div>
+      </div>
+    </div>
+  </footer>
+  <!-- Окно 1: Покупка товара (Ник + ТГ + Ожидание) -->
+  <div class="modal" id="buy-modal">
+    <div class="modal-box">
+      <button class="close-x" data-close="buy-modal">✕</button>
+      <div id="buy-art" style="text-align:center;margin-bottom:10px;"></div>
+      <h3 id="buy-title" style="font-size:22px;font-weight:900;"></h3>
+      <div id="buy-price" style="font-size:24px;font-weight:900;color:var(--green);margin:4px 0 12px;"></div>
+      <div id="buy-perks" style="font-size:14px;color:#cbd5e1;margin-bottom:14px;"></div>
+
+      <form id="buy-form">
+        <label class="field-lbl">Ваш игровой никнейм</label>
+        <input class="field-inp" id="inp-nick" placeholder="Например: Steve_Pro" required maxlength="24">
+        <label class="field-lbl">Ваш Telegram (@username)</label>
+        <input class="field-inp" id="inp-tg" placeholder="@username" required maxlength="40">
+        <button type="submit" class="btn-acquire btn-block">Приобрести</button>
+      </form>
+
+      <div id="buy-wait-screen" style="display:none;margin-top:14px;">
+        <div class="order-card">
+          <div class="order-top">
+            <strong>Статус заявки:</strong>
+            <span id="live-wait-status" class="status-wait">Ожидает ответа админа...</span>
+          </div>
+          <p style="color:var(--muted);font-size:13px;">Ожидайте ответ администратора прямо здесь или проверьте вкладку «Мои заявки» в меню сверху.</p>
+          <div id="live-admin-answer" class="admin-reply-box" style="display:none;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Окно 2: Мои заявки (для игрока) -->
+  <div class="modal" id="my-orders-modal">
+    <div class="modal-box wide">
+      <button class="close-x" data-close="my-orders-modal">✕</button>
+      <h3 style="font-size:22px;font-weight:900;">Мои заявки</h3>
+      <p style="font-size:13px;color:var(--muted);margin-top:4px;">Здесь отображаются ваши заказы и ответы администрации SlayTop.</p>
+      <div id="my-orders-list"></div>
+    </div>
+  </div>
+
+  <!-- Окно 3: Вход для администрации -->
+  <div class="modal" id="login-modal">
+    <div class="modal-box">
+      <button class="close-x" data-close="login-modal">✕</button>
+      <h3 style="font-size:22px;font-weight:900;margin-bottom:6px;">Вход для администрации</h3>
+      <form id="admin-login-form">
+        <label class="field-lbl">Логин</label>
+        <input class="field-inp" id="adm-login" placeholder="Введите логин" required>
+        <label class="field-lbl">Пароль</label>
+        <input class="field-inp" type="password" id="adm-pass" placeholder="Введите пароль" required>
+        <button type="submit" class="btn-acquire btn-block">Войти</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Окно 4: Заявки игроков (для админов) -->
+  <div class="modal" id="admin-modal">
+    <div class="modal-box wide">
+      <button class="close-x" data-close="admin-modal">✕</button>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-right:38px;">
+        <h3 style="font-size:22px;font-weight:900;">Заявки игроков</h3>
+        <button class="nav-item" id="btn-admin-logout" style="font-size:13px;">Выйти</button>
+      </div>
+      <div id="admin-orders-list"></div>
+    </div>
+  </div>
+
+  <!-- Окно 5: Правила -->
+  <div class="modal" id="rules-modal">
+    <div class="modal-box">
+      <button class="close-x" data-close="rules-modal">✕</button>
+      <h3 style="font-size:22px;font-weight:900;margin-bottom:12px;">Правила сервера SlayTop</h3>
+      <ul style="padding-left:18px;font-size:14px;color:#cbd5e1;line-height:1.75;">
+        <li>1.1 Запрещено использование читов и запрещенных модификаций.</li>
+        <li>1.2 Уважайте других игроков и администрацию проекта.</li>
+        <li>1.3 Запрещена продажа аккаунтов и доната за реальные деньги.</li>
+        <li>1.4 Пожертвования на развитие сервера возврату не подлежат.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Скопировано!</div>
+  <script>
+    const DB_URL = "https://site-56dcb-default-rtdb.firebaseio.com/";
+
+    const ARTS = {
+      phoenix: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#2a1512"/><path d="M50 16 C65 30, 82 40, 74 64 C66 80, 34 80, 26 64 C18 40, 35 30, 50 16 Z" fill="#f97316"/><path d="M50 28 C58 38, 66 46, 61 60 C56 70, 44 70, 39 60 C34 46, 42 38, 50 28 Z" fill="#fde047"/><circle cx="44" cy="48" r="3" fill="#1e1b18"/><circle cx="56" cy="48" r="3" fill="#1e1b18"/></svg>`,
+      overlord: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#261326"/><rect x="28" y="34" width="44" height="40" rx="12" fill="#a855f7"/><path d="M26 36 L34 20 L44 32 L50 18 L56 32 L66 20 L74 36 Z" fill="#facc15"/><circle cx="41" cy="52" r="4" fill="#fff"/><circle cx="59" cy="52" r="4" fill="#fff"/></svg>`,
+      paladin: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#12232e"/><path d="M28 24 L72 24 L72 52 C72 70, 50 82, 50 82 C50 82, 28 70, 28 52 Z" fill="#38bdf8"/><path d="M50 32 L50 66 M36 48 L64 48" stroke="#fef08a" stroke-width="6" stroke-linecap="round"/></svg>`,
+      guardian: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#29121a"/><path d="M24 38 Q50 22 76 38 L70 74 Q50 84 30 74 Z" fill="#1e1b24"/><rect x="33" y="34" width="34" height="36" rx="10" fill="#e2e8f0"/><circle cx="43" cy="49" r="3.5" fill="#dc2626"/><circle cx="57" cy="49" r="3.5" fill="#dc2626"/></svg>`,
+      luxe: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#2b2110"/><circle cx="30" cy="30" r="10" fill="#f59e0b"/><circle cx="70" cy="30" r="10" fill="#f59e0b"/><rect x="26" y="30" width="48" height="44" rx="16" fill="#fbbf24"/><circle cx="41" cy="49" r="3.5" fill="#1c1917"/><circle cx="59" cy="49" r="3.5" fill="#1c1917"/><ellipse cx="50" cy="58" rx="6" ry="4" fill="#fca5a5"/></svg>`,
+      eternity: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#102927"/><polygon points="50,16 74,50 50,84 26,50" fill="#2dd4bf"/><polygon points="50,28 64,50 50,72 36,50" fill="#99f6e4"/></svg>`,
+      kratos: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#291515"/><rect x="30" y="28" width="40" height="46" rx="14" fill="#f8fafc"/><path d="M36 28 L46 74 L54 74 L44 28 Z" fill="#dc2626"/><circle cx="42" cy="48" r="3.5" fill="#0f172a"/><circle cx="58" cy="48" r="3.5" fill="#0f172a"/></svg>`,
+      flower: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#14291b"/><circle cx="50" cy="28" r="13" fill="#f472b6"/><circle cx="70" cy="42" r="13" fill="#fb7185"/><circle cx="63" cy="66" r="13" fill="#f472b6"/><circle cx="37" cy="66" r="13" fill="#fb7185"/><circle cx="30" cy="42" r="13" fill="#f472b6"/><circle cx="50" cy="50" r="14" fill="#facc15"/></svg>`,
+      rabbit: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#1e2229"/><rect x="34" y="14" width="11" height="32" rx="6" fill="#f1f5f9"/><rect x="55" y="14" width="11" height="32" rx="6" fill="#f1f5f9"/><circle cx="50" cy="58" r="22" fill="#f1f5f9"/><circle cx="43" cy="55" r="3" fill="#0f172a"/><circle cx="57" cy="55" r="3" fill="#0f172a"/><circle cx="50" cy="62" r="3.5" fill="#f472b6"/></svg>`,
+      sakura: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#2b1422"/><circle cx="50" cy="28" r="14" fill="#f9a8d4"/><circle cx="70" cy="44" r="14" fill="#f472b6"/><circle cx="62" cy="67" r="14" fill="#f9a8d4"/><circle cx="38" cy="67" r="14" fill="#f472b6"/><circle cx="30" cy="44" r="14" fill="#f9a8d4"/><circle cx="50" cy="50" r="11" fill="#be185d"/></svg>`,
+      summer: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#2b210e"/><circle cx="50" cy="50" r="22" fill="#facc15"/><path d="M50 16 L50 23 M50 77 L50 84 M16 50 L23 50 M77 50 L84 50 M26 26 L31 31 M69 69 L74 74 M74 26 L69 31 M31 69 L26 74" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/><rect x="35" y="45" width="12" height="7" rx="2" fill="#0f172a"/><rect x="53" y="45" width="12" height="7" rx="2" fill="#0f172a"/></svg>`,
+      custom: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#171c2e"/><polygon points="50,18 59,39 82,41 64,56 70,78 50,66 30,78 36,56 18,41 41,39" fill="#818cf8"/><circle cx="50" cy="50" r="10" fill="#e0e7ff"/></svg>`,
+      sponsor: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#10291a"/><polygon points="32,26 68,26 82,44 50,78 18,44" fill="#34d399"/><polygon points="32,26 68,26 50,44" fill="#a7f3d0"/></svg>`,
+      downer: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#2e1f0a"/><path d="M22 66 L28 32 L42 48 L50 24 L58 48 L72 32 L78 66 Z" fill="#fbbf24"/><rect x="22" y="66" width="56" height="10" rx="4" fill="#d97706"/><circle cx="50" cy="48" r="4" fill="#ef4444"/><circle cx="33" cy="53" r="3" fill="#38bdf8"/><circle cx="67" cy="53" r="3" fill="#22c55e"/></svg>`,
+      service: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#15261d"/><rect x="30" y="30" width="40" height="40" rx="12" fill="#22c55e"/><path d="M38 50 L46 58 L63 41" stroke="#051b0d" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+    };
+
+    const PRODUCTS = [
+      { id: 'phoenix', cat: 'ranks', name: 'Phoenix', lp: 'magister', price: 15, art: 'phoenix', sub: 'Стартовая привилегия', perks: ['Префикс [Phoenix] в чате', 'Набор /kit phoenix', '3 точки дома /sethome', 'Вход на заполненный сервер'] },
+      { id: 'overlord', cat: 'ranks', name: 'Overlord', lp: 'imperator', price: 29, art: 'overlord', sub: 'Базовый набор команд', perks: ['Все права Phoenix', 'Набор /kit overlord', 'Команды /hat, /workbench, /feed', '5 точек дома'] },
+      { id: 'paladin', cat: 'ranks', name: 'Paladin', lp: 'dragon', price: 49, art: 'paladin', sub: 'Популярный ранг', perks: ['Все права Overlord', 'Набор /kit paladin', 'Команды /fly, /heal, /enderchest', '7 точек дома'] },
+      { id: 'guardian', cat: 'ranks', name: 'Guardian', lp: 'dracula', price: 69, art: 'guardian', sub: 'Средний уровень', perks: ['Все права Paladin', 'Набор /kit guardian', 'Команды /repair, /near, /ext', 'Сохранение опыта после смерти'] },
+      { id: 'luxe', cat: 'ranks', name: 'Luxe', lp: 'tiger', price: 99, art: 'luxe', sub: 'Продвинутый ранг', perks: ['Все права Guardian', 'Набор /kit luxe', 'Команды /god, /speed, /ptime', '10 точек дома'] },
+      { id: 'eternity', cat: 'ranks', name: 'Eternity', lp: 'rise', price: 129, art: 'eternity', sub: 'Высокий ранг', perks: ['Все права Luxe', 'Набор /kit eternity', 'Цветной ник и чат', 'Команда /invsee'] },
+      { id: 'kratos', cat: 'ranks', name: 'Kratos', lp: 'kratos', price: 159, art: 'kratos', sub: 'Мощные киты и права', perks: ['Все права Eternity', 'Набор /kit kratos', 'Сохранение инвентаря при смерти', '15 точек дома'] },
+      { id: 'flower', cat: 'ranks', name: 'Flower', lp: 'flower', price: 189, art: 'flower', sub: 'Тематический ранг', perks: ['Все права Kratos', 'Уникальный префикс [Flower]', 'Набор /kit flower', 'Эффекты частиц'] },
+      { id: 'rabbit', cat: 'ranks', name: 'Rabbit', lp: 'rabbit', price: 189, art: 'rabbit', sub: 'Тематический ранг', perks: ['Все права Kratos', 'Уникальный префикс [Rabbit]', 'Набор /kit rabbit', 'Увеличенный прыжок и скорость'] },
+      { id: 'sakura', cat: 'ranks', name: 'Sakura', lp: 'sakura', price: 189, art: 'sakura', sub: 'Тематический ранг', perks: ['Все права Kratos', 'Уникальный префикс [Sakura]', 'Набор /kit sakura', 'Лепестки сакуры вокруг игрока'] },
+      { id: 'summer', cat: 'ranks', name: 'Summer', lp: 'summer', price: 189, art: 'summer', sub: 'Тематический ранг', perks: ['Все права Kratos', 'Уникальный префикс [Summer]', 'Набор /kit summer', 'Солнечный след и бонус монет'] },
+      { id: 'custom', cat: 'ranks', name: 'Custom', lp: 'tiger', price: 219, art: 'custom', sub: 'Кастомная привилегия', perks: ['Все права сезонных рангов', 'Настройка своего префикса', 'Набор /kit custom', 'Приоритет в очереди'] },
+      { id: 'sponsor', cat: 'ranks', name: 'Sponsor', lp: 'SPONSOR', price: 249, art: 'sponsor', sub: 'Элитный статус', perks: ['Все права Custom', 'Набор /kit sponsor', 'Выдача доната другу (1 раз)', 'Закрытый чат спонсоров'] },
+      { id: 'downer', cat: 'ranks', name: 'D.Owner', lp: 'downer', price: 299, art: 'downer', top: true, sub: 'Максимальная привилегия', perks: ['Абсолютно все права и киты сервера', 'Максимальный набор /kit downer', 'Управление погодой, временем и миром', 'Особый золотой префикс [D.Owner]'] },
+      { id: 'unban', cat: 'services', name: 'Разбан аккаунта', lp: 'service', price: 99, art: 'service', sub: 'Снятие блокировки', perks: ['Моментальное снятие бана по нику', 'Не распространяется на ЧС проекта'] },
+      { id: 'unmute', cat: 'services', name: 'Размут в чате', lp: 'service', price: 49, art: 'service', sub: 'Снятие мута', perks: ['Снятие ограничения на отправку сообщений в чат'] },
+      { id: 'prefix', cat: 'services', name: 'Свой префикс', lp: 'service', price: 79, art: 'service', sub: 'Уникальный тег в табе', perks: ['Установка любого адекватного префикса с градиентом'] }
+    ];
+
+    const RECENT = [
+      { nick: 'Kiber_Wolf', time: 'Только что', art: 'downer' },
+      { nick: 'ShadowPlay', time: '4 мин назад', art: 'paladin' },
+      { nick: 'Mila_Fox', time: '12 мин назад', art: 'sakura' },
+      { nick: 'DarkLord', time: '25 мин назад', art: 'sponsor' },
+      { nick: 'Artemka228', time: '41 мин назад', art: 'overlord' },
+      { nick: 'NekoChan', time: '1 час назад', art: 'luxe' },
+      { nick: 'ProGamer', time: '2 часа назад', art: 'kratos' },
+      { nick: 'Sanya_Top', time: '3 часа назад', art: 'flower' }
+    ];
+    let currentCat = 'all';
+    let selectedProduct = null;
+    let activeOrderId = null;
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => closeModal(b.dataset.close));
+
+    function renderRecent(liveList) {
+      const items = (liveList && liveList.length)
+        ? liveList.slice(0, 8).map(o => {
+            const p = PRODUCTS.find(x => x.name === o.item);
+            return { nick: o.nick, time: o.time || 'Недавно', art: p ? p.art : 'service' };
+          })
+        : RECENT;
+      document.getElementById('recent-list').innerHTML = items.map(r => `
+        <div class="recent-card">
+          ${ARTS[r.art] || ''}
+          <div class="recent-user">${r.nick}</div>
+          <div class="recent-time">${r.time}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderProducts() {
+      const list = currentCat === 'all' ? PRODUCTS : PRODUCTS.filter(p => p.cat === currentCat);
+      document.getElementById('products-grid').innerHTML = list.map(p => `
+        <div class="item-card ${p.top ? 'max-card' : ''}">
+          ${p.top ? '<div class="max-ribbon">МАКСИМУМ</div>' : ''}
+          <div>
+            <div class="item-art" onclick="openBuy('${p.id}')">${ARTS[p.art] || ''}</div>
+            <div class="item-name" onclick="openBuy('${p.id}')">${p.name}</div>
+            <div class="item-desc">${p.sub}</div>
+          </div>
+          <div class="item-bottom">
+            <div class="item-price">${p.price} ₽</div>
+            <button class="btn-acquire" onclick="openBuy('${p.id}')">Приобрести</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.querySelectorAll('[data-cat]').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('[data-cat]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentCat = btn.dataset.cat;
+        renderProducts();
+      };
+    });
+
+    document.getElementById('copy-ip').onclick = () => {
+      navigator.clipboard.writeText('mc.slaytop.vcraft.top:25162');
+      showToast('IP mc.slaytop.vcraft.top:25162 скопирован!');
+    };
+
+    document.getElementById('btn-rules').onclick = () => openModal('rules-modal');
+
+    function openBuy(id) {
+      const p = PRODUCTS.find(x => x.id === id);
+      if (!p) return;
+      selectedProduct = p;
+      activeOrderId = null;
+      document.getElementById('buy-art').innerHTML = ARTS[p.art] || '';
+      document.getElementById('buy-title').textContent = p.name;
+      document.getElementById('buy-price').textContent = p.price + ' ₽';
+      document.getElementById('buy-perks').innerHTML = '<ul style="padding-left:18px;">' + p.perks.map(k => `<li>${k}</li>`).join('') + '</ul>';
+      document.getElementById('buy-form').style.display = 'block';
+      document.getElementById('buy-wait-screen').style.display = 'none';
+      document.getElementById('live-admin-answer').style.display = 'none';
+      document.getElementById('live-wait-status').textContent = 'Ожидает ответа админа...';
+      document.getElementById('live-wait-status').className = 'status-wait';
+      openModal('buy-modal');
+    }
+    document.getElementById('buy-form').onsubmit = async (e) => {
+      e.preventDefault();
+      if (!selectedProduct) return;
+      const nick = document.getElementById('inp-nick').value.trim();
+      const tg = document.getElementById('inp-tg').value.trim();
+      const orderData = {
+        nick, tg,
+        item: selectedProduct.name,
+        lp: selectedProduct.lp,
+        price: selectedProduct.price,
+        status: 'wait',
+        reply: '',
+        time: new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
+      };
+      try {
+        const res = await fetch(DB_URL + '.json', { method: 'POST', body: JSON.stringify(orderData) });
+        const data = await res.json();
+        activeOrderId = data.name;
+        const myIds = JSON.parse(localStorage.getItem('slaytop_my_orders') || '[]');
+        myIds.unshift(activeOrderId);
+        localStorage.setItem('slaytop_my_orders', JSON.stringify(myIds));
+        document.getElementById('buy-form').style.display = 'none';
+        document.getElementById('buy-wait-screen').style.display = 'block';
+        syncOrders();
+      } catch (err) {
+        showToast('Ошибка связи с Firebase! Проверь Rules.');
+      }
+    };
+
+    function updateAdminUI() {
+      const isAdm = localStorage.getItem('slaytop_admin') === '1';
+      document.getElementById('btn-admin-orders').style.display = isAdm ? 'inline-flex' : 'none';
+      document.getElementById('btn-admin-login').style.display = isAdm ? 'none' : 'inline-flex';
+    }
+
+    document.getElementById('btn-admin-login').onclick = () => openModal('login-modal');
+    document.getElementById('admin-login-form').onsubmit = (e) => {
+      e.preventDefault();
+      const l = document.getElementById('adm-login').value.trim();
+      const p = document.getElementById('adm-pass').value.trim();
+      if (l === 'ADMIN' && p === 'slayytoptop222') {
+        localStorage.setItem('slaytop_admin', '1');
+        updateAdminUI();
+        closeModal('login-modal');
+        showToast('Вы вошли как администратор!');
+        syncOrders();
+      } else {
+        showToast('Неверный логин или пароль!');
+      }
+    };
+
+    document.getElementById('btn-admin-logout').onclick = () => {
+      localStorage.removeItem('slaytop_admin');
+      updateAdminUI();
+      closeModal('admin-modal');
+      showToast('Вы вышли из админ-панели');
+    };
+
+    document.getElementById('btn-admin-orders').onclick = () => { syncOrders(); openModal('admin-modal'); };
+    document.getElementById('btn-my-orders').onclick = () => { syncOrders(); openModal('my-orders-modal'); };
+
+    async function sendReply(orderId) {
+      const inp = document.getElementById('reply-inp-' + orderId);
+      const text = inp ? inp.value.trim() : '';
+      if (!text) return showToast('Напишите текст ответа!');
+      await fetch(`${DB_URL}/${orderId}.json`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status: 'done', reply: text })
+      });
+      showToast('Ответ отправлен игроку!');
+      syncOrders();
+    }
+
+    async function syncOrders() {
+      try {
+        const res = await fetch(DB_URL + '.json');
+        const raw = await res.json();
+        const all = raw ? Object.entries(raw).map(([id, v]) => ({ id, ...v })).reverse() : [];
+
+        document.getElementById('total-purchases').textContent = 148 + all.length;
+        renderRecent(all);
+
+        if (activeOrderId && raw && raw[activeOrderId] && raw[activeOrderId].reply) {
+          document.getElementById('live-wait-status').textContent = 'Ответ получен!';
+          document.getElementById('live-wait-status').className = 'status-done';
+          const box = document.getElementById('live-admin-answer');
+          box.style.display = 'block';
+          box.innerHTML = `<strong>Ответ администратора:</strong><br>${raw[activeOrderId].reply}`;
+        }
+
+        const myIds = JSON.parse(localStorage.getItem('slaytop_my_orders') || '[]');
+        const myList = all.filter(o => myIds.includes(o.id));
+        const myBadge = document.getElementById('my-orders-badge');
+        myBadge.style.display = myList.length ? 'inline-block' : 'none';
+        myBadge.textContent = myList.length;
+
+        document.getElementById('my-orders-list').innerHTML = myList.length
+          ? myList.map(o => `
+            <div class="order-card">
+              <div class="order-top">
+                <strong>${o.item} (${o.price} ₽) — Ник: ${o.nick}</strong>
+                <span class="${o.reply ? 'status-done' : 'status-wait'}">${o.reply ? 'Отвечено' : 'Ожидание...'}</span>
+              </div>
+              <div style="color:var(--muted);font-size:12px;">Telegram: ${o.tg} • ${o.time || ''}</div>
+              ${o.reply ? `<div class="admin-reply-box"><strong>Ответ админа:</strong> ${o.reply}</div>` : ''}
+            </div>
+          `).join('')
+          : '<p style="color:var(--muted);font-size:14px;margin-top:14px;">У вас пока нет заявок.</p>';
+
+        const waitCount = all.filter(o => !o.reply).length;
+        document.getElementById('admin-orders-badge').textContent = waitCount;
+        document.getElementById('admin-orders-list').innerHTML = all.length
+          ? all.map(o => `
+            <div class="order-card">
+              <div class="order-top">
+                <strong>${o.nick} — ${o.item} (${o.price} ₽)</strong>
+                <span class="${o.reply ? 'status-done' : 'status-wait'}">${o.reply ? 'Выдано / Отвечено' : 'Новая заявка'}</span>
+              </div>
+              <div style="color:var(--muted);font-size:12px;">TG: <b>${o.tg}</b> • Группа LP: <code>${o.lp}</code> • ${o.time || ''}</div>
+              ${o.reply ? `<div class="admin-reply-box"><strong>Ваш ответ:</strong> ${o.reply}</div>` : ''}
+              <div class="reply-row">
+                <input class="field-inp" id="reply-inp-${o.id}" placeholder="Напишите ответ игроку..." value="${o.reply || ''}">
+                <button class="btn-acquire" onclick="sendReply('${o.id}')">Отправить</button>
+              </div>
+            </div>
+          `).join('')
+          : '<p style="color:var(--muted);font-size:14px;margin-top:14px;">Заявок от игроков пока нет.</p>';
+      } catch (e) {}
+    }
+
+    fetch('https://mcsrvstat.us')
+      .then(r => r.json())
+      .then(d => {
+        if (d && d.online) {
+          const cur = d.players.online || 0;
+          const max = d.players.max || 100;
+          document.getElementById('online-count').textContent = `${cur} / ${max}`;
+          document.getElementById('online-fill').style.width = Math.min(100, Math.max(10, (cur / max) * 100)) + '%';
+        } else {
+          document.getElementById('online-count').textContent = 'Онлайн';
+        }
+      }).catch(() => { document.getElementById('online-count').textContent = '1.21.4'; });
+
+    renderRecent();
+    renderProducts();
+    updateAdminUI();
+    syncOrders();
+    setInterval(syncOrders, 4000);
+  </script>
+</body>
+</html>
