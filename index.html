@@ -634,11 +634,12 @@
         method: 'PATCH',
         body: JSON.stringify({ status: 'done', reply: text })
       });
+      if (inp) inp.blur();
       showToast('Ответ отправлен игроку!');
       syncOrders();
     }
 
-       async function syncOrders() {
+    async function syncOrders() {
       try {
         const res = await fetch(DB_URL + '.json');
         const raw = await res.json();
@@ -698,28 +699,6 @@
         }
       } catch (e) {}
     }
-
-        const waitCount = all.filter(o => !o.reply).length;
-        document.getElementById('admin-orders-badge').textContent = waitCount;
-        const isTyping = document.activeElement && document.activeElement.id.startsWith('reply-inp-');
-        if (!isTyping) {
-          document.getElementById('admin-orders-list').innerHTML = all.length
-            ? all.map(o => `
-              <div class="order-card">
-                <div class="order-top">
-                  <strong>${o.nick} — ${o.item} (${o.price} ₽)</strong>
-                  <span class="${o.reply ? 'status-done' : 'status-wait'}">${o.reply ? 'Выдано / Отвечено' : 'Новая заявка'}</span>
-                </div>
-                <div style="color:var(--muted);font-size:12px;">TG: <b>${o.tg}</b> • Группа LP: <code>${o.lp}</code> • ${o.time || ''}</div>
-                ${o.reply ? `<div class="admin-reply-box"><strong>Ваш ответ:</strong> ${o.reply}</div>` : ''}
-                <div class="reply-row">
-                  <input class="field-inp" id="reply-inp-${o.id}" placeholder="Напишите ответ игроку..." value="${o.reply || ''}">
-                  <button class="btn-acquire" onclick="sendReply('${o.id}')">Отправить</button>
-                </div>
-              </div>
-            `).join('')
-            : '<p style="color:var(--muted);font-size:14px;margin-top:14px;">Заявок от игроков пока нет.</p>';
-        }
 
     fetch('https://mcsrvstat.us')
       .then(r => r.json())
