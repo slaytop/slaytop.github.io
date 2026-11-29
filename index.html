@@ -530,19 +530,16 @@
         time: new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
       };
       try {
-        const res = await fetch(DB_URL + '.json', { method: 'POST', body: JSON.stringify(orderData) });
+          const res = await fetch(DB_URL + '.json', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(orderData)
+        });
         const data = await res.json();
-        activeOrderId = data.name;
-        const myIds = JSON.parse(localStorage.getItem('slaytop_my_orders') || '[]');
-        myIds.unshift(activeOrderId);
-        localStorage.setItem('slaytop_my_orders', JSON.stringify(myIds));
-        document.getElementById('buy-form').style.display = 'none';
-        document.getElementById('buy-wait-screen').style.display = 'block';
-        syncOrders();
-      } catch (err) {
-        showToast('Ошибка связи с Firebase! Проверь Rules.');
-      }
-    };
+        if (!res.ok || !data.name) {
+          alert('Ошибка Firebase: ' + (data.error || res.status));
+          return;
+        }
 
     function updateAdminUI() {
       const isAdm = localStorage.getItem('slaytop_admin') === '1';
