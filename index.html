@@ -367,7 +367,7 @@
 
   <div class="toast" id="toast">Скопировано!</div>
   <script>
-    const DB_URL = "https://site-56dcb-default-rtdb.firebaseio.com/";
+    const DB_URL = "https://site-56dcb-default-rtdb.firebaseio.com";
 
     const ARTS = {
       phoenix: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#ffedd5"/><path d="M50 16 C65 30, 82 40, 74 64 C66 80, 34 80, 26 64 C18 40, 35 30, 50 16 Z" fill="#f97316"/><path d="M50 28 C58 38, 66 46, 61 60 C56 70, 44 70, 39 60 C34 46, 42 38, 50 28 Z" fill="#fde047"/><circle cx="44" cy="48" r="3" fill="#1e1b18"/><circle cx="56" cy="48" r="3" fill="#1e1b18"/></svg>`,
@@ -423,6 +423,7 @@
 
     function initSnow() {
       const wrap = document.getElementById('snow-wrap');
+      if (!wrap) return;
       const flakes = ['❄', '❅', '❆', '•'];
       for (let i = 0; i < 36; i++) {
         const el = document.createElement('div');
@@ -497,6 +498,9 @@
     };
 
     document.getElementById('btn-rules').onclick = () => openModal('rules-modal');
+    document.getElementById('btn-admin-login').onclick = () => openModal('login-modal');
+    document.getElementById('btn-admin-orders').onclick = () => { syncOrders(); openModal('admin-modal'); };
+    document.getElementById('btn-my-orders').onclick = () => { syncOrders(); openModal('my-orders-modal'); };
 
     function openBuy(id) {
       const p = PRODUCTS.find(x => x.id === id);
@@ -514,50 +518,12 @@
       document.getElementById('live-wait-status').className = 'status-wait';
       openModal('buy-modal');
     }
-    initSnow();
-    renderRecent();
-    renderProducts();
-  </script>
-  <script src="https://gstatic.com"></script>
-  <script src="https://gstatic.com"></script>
-  <script>
-    firebase.initializeApp({ databaseURL: "https://site-56dcb-default-rtdb.firebaseio.com" });
-    const ordersRef = firebase.database().ref("orders");
-
-    document.getElementById('buy-form').onsubmit = function(e) {
-      e.preventDefault();
-      if (!selectedProduct) return;
-      const nick = document.getElementById('inp-nick').value.trim();
-      const tg = document.getElementById('inp-tg').value.trim();
-      const newRef = ordersRef.push();
-      activeOrderId = newRef.key;
-      newRef.set({
-        nick: nick,
-        tg: tg,
-        item: selectedProduct.name,
-        lp: selectedProduct.lp,
-        price: selectedProduct.price,
-        status: 'wait',
-        reply: '',
-        time: new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
-      }).then(() => {
-        const myIds = JSON.parse(localStorage.getItem('slaytop_my_orders') || '[]');
-        myIds.unshift(activeOrderId);
-        localStorage.setItem('slaytop_my_orders', JSON.stringify(myIds));
-        document.getElementById('buy-form').style.display = 'none';
-        document.getElementById('buy-wait-screen').style.display = 'block';
-      }).catch(err => {
-        alert('Ошибка Firebase: ' + err.message);
-      });
-    };
-
     function updateAdminUI() {
       const isAdm = localStorage.getItem('slaytop_admin') === '1';
       document.getElementById('btn-admin-orders').style.display = isAdm ? 'inline-flex' : 'none';
       document.getElementById('btn-admin-login').style.display = isAdm ? 'none' : 'inline-flex';
     }
 
-    document.getElementById('btn-admin-login').onclick = () => openModal('login-modal');
     document.getElementById('admin-login-form').onsubmit = function(e) {
       e.preventDefault();
       const l = document.getElementById('adm-login').value.trim();
@@ -567,6 +533,7 @@
         updateAdminUI();
         closeModal('login-modal');
         showToast('Вы вошли как администратор!');
+        syncOrders();
       } else {
         showToast('Неверный логин или пароль!');
       }
@@ -579,78 +546,119 @@
       showToast('Вы вышли из админ-панели');
     };
 
-    document.getElementById('btn-admin-orders').onclick = () => openModal('admin-modal');
-    document.getElementById('btn-my-orders').onclick = () => openModal('my-orders-modal');
+    document.getElementById('buy-form').onsubmit = async function(e) {
+      e.preventDefault();
+      if (!selectedProduct) return;
+      const nick = document.getElementById('inp-nick').value.trim();
+      const tg = document.getElementById('inp-tg').value.trim();
+      const orderData = {
+        nick, tg,
+        item: selectedProduct.name,
+        lp: selectedProduct.lp,
+        price: selectedProduct.price,
+        status: 'wait',
+        reply: '',
+        time: new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
+      };
+      try {
+        const res = await fetch(DB_URL + '.json', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(orderData)
+        });
+        const data = await res.json();
+        if (!res.ok || !data.name) {
+          alert('Ошибка Firebase: ' + (data.error || res.status) + '\nПроверь Rules в Firebase!');
+          return;
+        }
+        activeOrderId = data.name;
+        const myIds = JSON.parse(localStorage.getItem('slaytop_my_orders') || '[]');
+        myIds.unshift(activeOrderId);
+        localStorage.setItem('slaytop_my_orders', JSON.stringify(myIds));
+        document.getElementById('buy-form').style.display = 'none';
+        document.getElementById('buy-wait-screen').style.display = 'block';
+        syncOrders();
+      } catch (err) {
+        alert('Ошибка сети при отправке в Firebase: ' + err.message);
+      }
+    };
 
-    function sendReply(orderId) {
+    async function sendReply(orderId) {
       const inp = document.getElementById('reply-inp-' + orderId);
       const text = inp ? inp.value.trim() : '';
       if (!text) return showToast('Напишите текст ответа!');
-      ordersRef.child(orderId).update({ status: 'done', reply: text })
-        .then(() => {
-          if (inp) inp.blur();
-          showToast('Ответ отправлен игроку!');
-        })
-        .catch(err => alert('Ошибка отправки: ' + err.message));
+      const res = await fetch(`${DB_URL}/${orderId}.json`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: 'done', reply: text })
+      });
+      if (!res.ok) return alert('Не удалось сохранить ответ. Проверь Rules в Firebase!');
+      if (inp) inp.blur();
+      showToast('Ответ отправлен игроку!');
+      syncOrders();
     }
 
-    ordersRef.on('value', (snap) => {
-      const raw = snap.val();
-      const all = raw ? Object.entries(raw).map(([id, v]) => ({ id, ...v })).reverse() : [];
+    async function syncOrders() {
+      try {
+        const res = await fetch(DB_URL + '.json');
+        const raw = await res.json();
+        if (!raw || raw.error) return;
+        const all = Object.entries(raw).map(([id, v]) => ({ id, ...v })).reverse();
 
-      document.getElementById('total-purchases').textContent = 148 + all.length;
-      renderRecent(all);
+        document.getElementById('total-purchases').textContent = 148 + all.length;
+        renderRecent(all);
 
-      if (activeOrderId && raw && raw[activeOrderId] && raw[activeOrderId].reply) {
-        document.getElementById('live-wait-status').textContent = 'Ответ получен!';
-        document.getElementById('live-wait-status').className = 'status-done';
-        const box = document.getElementById('live-admin-answer');
-        box.style.display = 'block';
-        box.innerHTML = `<strong>Ответ администратора:</strong><br>${raw[activeOrderId].reply}`;
-      }
+        if (activeOrderId && raw[activeOrderId] && raw[activeOrderId].reply) {
+          document.getElementById('live-wait-status').textContent = 'Ответ получен!';
+          document.getElementById('live-wait-status').className = 'status-done';
+          const box = document.getElementById('live-admin-answer');
+          box.style.display = 'block';
+          box.innerHTML = `<strong>Ответ администратора:</strong><br>${raw[activeOrderId].reply}`;
+        }
 
-      const myIds = JSON.parse(localStorage.getItem('slaytop_my_orders') || '[]');
-      const myList = all.filter(o => myIds.includes(o.id));
-      const myBadge = document.getElementById('my-orders-badge');
-      myBadge.style.display = myList.length ? 'inline-block' : 'none';
-      myBadge.textContent = myList.length;
+        const myIds = JSON.parse(localStorage.getItem('slaytop_my_orders') || '[]');
+        const myList = all.filter(o => myIds.includes(o.id));
+        const myBadge = document.getElementById('my-orders-badge');
+        myBadge.style.display = myList.length ? 'inline-block' : 'none';
+        myBadge.textContent = myList.length;
 
-      document.getElementById('my-orders-list').innerHTML = myList.length
-        ? myList.map(o => `
-          <div class="order-card">
-            <div class="order-top">
-              <strong>${o.item} (${o.price} ₽) — Ник: ${o.nick}</strong>
-              <span class="${o.reply ? 'status-done' : 'status-wait'}">${o.reply ? 'Отвечено' : 'Ожидание...'}</span>
-            </div>
-            <div style="color:var(--muted);font-size:12px;">Telegram: ${o.tg} • ${o.time || ''}</div>
-            ${o.reply ? `<div class="admin-reply-box"><strong>Ответ админа:</strong> ${o.reply}</div>` : ''}
-          </div>
-        `).join('')
-        : '<p style="color:var(--muted);font-size:14px;margin-top:14px;">У вас пока нет заявок.</p>';
-
-      const waitCount = all.filter(o => !o.reply).length;
-      document.getElementById('admin-orders-badge').textContent = waitCount;
-
-      const isTyping = document.activeElement && document.activeElement.id.startsWith('reply-inp-');
-      if (!isTyping) {
-        document.getElementById('admin-orders-list').innerHTML = all.length
-          ? all.map(o => `
+        document.getElementById('my-orders-list').innerHTML = myList.length
+          ? myList.map(o => `
             <div class="order-card">
               <div class="order-top">
-                <strong>${o.nick} — ${o.item} (${o.price} ₽)</strong>
-                <span class="${o.reply ? 'status-done' : 'status-wait'}">${o.reply ? 'Выдано / Отвечено' : 'Новая заявка'}</span>
+                <strong>${o.item} (${o.price} ₽) — Ник: ${o.nick}</strong>
+                <span class="${o.reply ? 'status-done' : 'status-wait'}">${o.reply ? 'Отвечено' : 'Ожидание...'}</span>
               </div>
-              <div style="color:var(--muted);font-size:12px;">TG: <b>${o.tg}</b> • Группа LP: <code>${o.lp}</code> • ${o.time || ''}</div>
-              ${o.reply ? `<div class="admin-reply-box"><strong>Ваш ответ:</strong> ${o.reply}</div>` : ''}
-              <div class="reply-row">
-                <input class="field-inp" id="reply-inp-${o.id}" placeholder="Напишите ответ игроку..." value="${o.reply || ''}">
-                <button class="btn-acquire" onclick="sendReply('${o.id}')">Отправить</button>
-              </div>
+              <div style="color:var(--muted);font-size:12px;">Telegram: ${o.tg} • ${o.time || ''}</div>
+              ${o.reply ? `<div class="admin-reply-box"><strong>Ответ админа:</strong> ${o.reply}</div>` : ''}
             </div>
           `).join('')
-          : '<p style="color:var(--muted);font-size:14px;margin-top:14px;">Заявок от игроков пока нет.</p>';
-      }
-    });
+          : '<p style="color:var(--muted);font-size:14px;margin-top:14px;">У вас пока нет заявок.</p>';
+
+        const waitCount = all.filter(o => !o.reply).length;
+        document.getElementById('admin-orders-badge').textContent = waitCount;
+
+        const isTyping = document.activeElement && document.activeElement.id.startsWith('reply-inp-');
+        if (!isTyping) {
+          document.getElementById('admin-orders-list').innerHTML = all.length
+            ? all.map(o => `
+              <div class="order-card">
+                <div class="order-top">
+                  <strong>${o.nick} — ${o.item} (${o.price} ₽)</strong>
+                  <span class="${o.reply ? 'status-done' : 'status-wait'}">${o.reply ? 'Выдано / Отвечено' : 'Новая заявка'}</span>
+                </div>
+                <div style="color:var(--muted);font-size:12px;">TG: <b>${o.tg}</b> • Группа LP: <code>${o.lp}</code> • ${o.time || ''}</div>
+                ${o.reply ? `<div class="admin-reply-box"><strong>Ваш ответ:</strong> ${o.reply}</div>` : ''}
+                <div class="reply-row">
+                  <input class="field-inp" id="reply-inp-${o.id}" placeholder="Напишите ответ игроку..." value="${o.reply || ''}">
+                  <button class="btn-acquire" onclick="sendReply('${o.id}')">Отправить</button>
+                </div>
+              </div>
+            `).join('')
+            : '<p style="color:var(--muted);font-size:14px;margin-top:14px;">Заявок от игроков пока нет.</p>';
+        }
+      } catch (e) {}
+    }
 
     fetch('https://mcsrvstat.us')
       .then(r => r.json())
@@ -665,7 +673,12 @@
         }
       }).catch(() => { document.getElementById('online-count').textContent = '1.21.4'; });
 
+    initSnow();
+    renderRecent();
+    renderProducts();
     updateAdminUI();
+    syncOrders();
+    setInterval(syncOrders, 4000);
   </script>
 </body>
 </html>
