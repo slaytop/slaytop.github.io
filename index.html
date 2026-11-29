@@ -9,16 +9,15 @@
   <link href="https://googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #0c0e0f;
-      --card: #141719;
-      --card-2: #191d20;
-      --border: #23282c;
-      --text: #f3f4f6;
-      --muted: #8b949e;
-      --green: #22c55e;
-      --green-hover: #16a34a;
-      --green-soft: rgba(34, 197, 94, 0.14);
-      --gold: #f59e0b;
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --card-2: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --green: #16a34a;
+      --green-hover: #15803d;
+      --green-soft: #dcfce7;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -30,195 +29,124 @@
     }
     button, input { font-family: inherit; outline: none; }
     button { cursor: pointer; border: none; }
-    .container { max-width: 1420px; margin: 0 auto; padding: 0 28px; }
+    .container { max-width: 1420px; margin: 0 auto; padding: 0 28px; position: relative; z-index: 2; }
+
+    /* Падающие снежинки */
+    #snow-wrap { position: fixed; inset: 0; pointer-events: none; z-index: 90; overflow: hidden; }
+    .snowflake {
+      position: absolute; top: -24px; color: #7dd3fc; user-select: none;
+      text-shadow: 0 0 6px rgba(14, 165, 233, 0.35);
+      animation: snowfall linear infinite;
+    }
+    @keyframes snowfall {
+      0% { transform: translateY(-24px) rotate(0deg); }
+      100% { transform: translateY(105vh) rotate(360deg); }
+    }
 
     /* Шапка без иконки */
-    .navbar { padding: 20px 0; background: var(--bg); }
+    .navbar { padding: 20px 0; }
     .navbar-box {
       background: var(--card); border: 1px solid var(--border); border-radius: 20px;
       padding: 16px 28px; display: flex; align-items: center; justify-content: space-between; gap: 20px;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
     }
     .logo-wrap { text-decoration: none; }
     .logo-main { display: block; font-size: 24px; font-weight: 900; letter-spacing: 0.8px; color: var(--text); line-height: 1.1; }
     .logo-main span { color: var(--green); }
     .logo-sub { display: block; font-size: 12px; color: var(--muted); font-weight: 500; margin-top: 2px; }
-
-    .nav-menu { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
-    .nav-item {
-      background: none; color: var(--muted); font-size: 15px; font-weight: 600;
-      transition: 0.2s; display: inline-flex; align-items: center; gap: 8px;
-    }
+    .nav-menu { display: flex; align-items: center; gap: 26px; flex-wrap: wrap; }
+    .nav-item { background: none; color: var(--muted); font-size: 15px; font-weight: 700; transition: 0.2s; display: inline-flex; align-items: center; gap: 8px; }
     .nav-item:hover, .nav-item.active { color: var(--text); }
-    .nav-item.admin-pill {
-      background: var(--green-soft); border: 1px solid var(--green); color: var(--green);
-      padding: 8px 16px; border-radius: 12px;
-    }
-    .pill-cnt {
-      background: var(--green); color: #04180b; font-size: 12px; font-weight: 800;
-      padding: 1px 8px; border-radius: 99px;
-    }
+    .nav-item.admin-pill { background: var(--green-soft); border: 1px solid var(--green); color: var(--green); padding: 8px 16px; border-radius: 12px; }
+    .pill-cnt { background: var(--green); color: #fff; font-size: 12px; font-weight: 800; padding: 1px 8px; border-radius: 99px; }
 
-    /* Виджет онлайна */
+    /* Онлайн */
     .online-box { min-width: 190px; }
     .online-row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 700; }
-    .dot-live {
-      width: 9px; height: 9px; border-radius: 50%; background: var(--green);
-      box-shadow: 0 0 10px var(--green); display: inline-block; margin-right: 8px;
-    }
-    .online-track { height: 6px; background: #22272b; border-radius: 99px; margin-top: 8px; overflow: hidden; }
+    .dot-live { width: 9px; height: 9px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); display: inline-block; margin-right: 8px; }
+    .online-track { height: 6px; background: #e2e8f0; border-radius: 99px; margin-top: 8px; overflow: hidden; }
     .online-fill { height: 100%; background: var(--green); border-radius: 99px; transition: width 0.5s; }
-
-    /* Огромный баннер */
+    /* Новогодний баннер, лента, магазин и окна */
     .hero { padding: 8px 0 24px; }
-    .hero-banner {
-      position: relative; border-radius: 26px; overflow: hidden;
-      border: 1px solid var(--border); min-height: 360px;
-      background: linear-gradient(105deg, #101613 0%, #15221b 50%, #0e1812 100%);
-      display: flex; align-items: center; padding: 56px 54px;
-    }
-    .hero-art-bg { position: absolute; right: 0; top: 0; bottom: 0; width: 58%; opacity: 0.9; pointer-events: none; }
-    .hero-art-bg svg { width: 100%; height: 100%; object-fit: cover; }
+    .hero-banner { position: relative; border-radius: 26px; overflow: hidden; border: 1px solid #bae6fd; min-height: 360px; background: linear-gradient(110deg, #e0f2fe 0%, #f0fdf4 55%, #dcfce7 100%); display: flex; align-items: center; padding: 52px 54px; box-shadow: 0 12px 32px rgba(14, 165, 233, 0.08); }
+    .hero-art-bg { position: absolute; right: 20px; bottom: 0; top: 0; width: 48%; pointer-events: none; display: flex; align-items: flex-end; justify-content: flex-end; }
+    .hero-art-bg svg { width: 100%; max-width: 520px; height: auto; }
     .hero-content { position: relative; z-index: 2; max-width: 640px; }
-    .hero-h1 { font-size: 48px; font-weight: 900; line-height: 1.12; letter-spacing: -0.5px; }
-    .hero-p { font-size: 18px; color: #cbd5e1; margin: 14px 0 28px; font-weight: 500; }
-    .hero-tag {
-      display: inline-block; background: var(--green); color: #04180b;
-      font-weight: 800; font-size: 14px; padding: 9px 18px; border-radius: 12px;
-    }
-    .ip-corner-btn {
-      position: absolute; right: 28px; bottom: 28px; z-index: 3;
-      background: rgba(15, 18, 20, 0.92); border: 1px solid var(--border); color: var(--text);
-      padding: 15px 24px; border-radius: 16px; font-size: 16px; font-weight: 800;
-      display: flex; align-items: center; gap: 12px; transition: 0.2s;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.45);
-    }
+    .wipe-badge { display: inline-flex; align-items: center; gap: 8px; background: #ef4444; color: #fff; font-weight: 800; font-size: 14px; padding: 8px 16px; border-radius: 12px; margin-bottom: 16px; box-shadow: 0 6px 18px rgba(239, 68, 68, 0.28); }
+    .hero-h1 { font-size: 46px; font-weight: 900; line-height: 1.12; color: #0f172a; }
+    .hero-p { font-size: 17px; color: #334155; margin: 14px 0 26px; font-weight: 500; }
+    .hero-tag { display: inline-block; background: var(--green); color: #fff; font-weight: 800; font-size: 14px; padding: 9px 18px; border-radius: 12px; }
+    .ip-corner-btn { position: absolute; right: 28px; bottom: 28px; z-index: 3; background: #ffffff; border: 1px solid var(--border); color: var(--text); padding: 15px 24px; border-radius: 16px; font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 12px; transition: 0.2s; box-shadow: 0 10px 28px rgba(15, 23, 42, 0.1); }
     .ip-corner-btn:hover { border-color: var(--green); transform: translateY(-2px); }
     .ip-badge { background: var(--green-soft); color: var(--green); font-size: 12px; padding: 4px 10px; border-radius: 8px; }
-    /* Крупная лента «Последние покупки» */
     .recent-wrap { padding: 8px 0 28px; }
-    .recent-box {
-      background: var(--card); border: 1px solid var(--border); border-radius: 24px; padding: 26px 28px;
-    }
+    .recent-box { background: var(--card); border: 1px solid var(--border); border-radius: 24px; padding: 26px 28px; }
     .recent-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
     .recent-head h2 { font-size: 22px; font-weight: 800; }
     .recent-total { font-size: 14px; color: var(--muted); font-weight: 600; }
     .recent-total span { color: var(--text); font-weight: 800; }
     .recent-row { display: grid; grid-template-columns: repeat(8, 1fr); gap: 14px; }
-    .recent-card {
-      background: #0e1012; border: 1px solid var(--border); border-radius: 16px;
-      padding: 16px 12px; text-align: center; transition: 0.2s;
-    }
-    .recent-card:hover { border-color: #363d42; transform: translateY(-2px); }
+    .recent-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 16px; padding: 16px 12px; text-align: center; }
     .recent-card svg { width: 54px; height: 54px; margin-bottom: 8px; }
     .recent-user { font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .recent-time { font-size: 11px; color: var(--muted); margin-top: 2px; }
-
-    /* Магазин (левая панель + крупные карточки 3 в ряд) */
     .shop-wrap { padding: 14px 0 70px; }
     .shop-title { font-size: 32px; font-weight: 900; }
     .shop-sub { font-size: 15px; color: var(--muted); margin-top: 4px; }
-    .shop-cols {
-      display: grid; grid-template-columns: 300px 1fr; gap: 28px; margin-top: 26px; align-items: start;
-    }
-    .sidebar-panel {
-      background: var(--card); border: 1px solid var(--border); border-radius: 24px; padding: 22px;
-    }
+    .shop-cols { display: grid; grid-template-columns: 300px 1fr; gap: 28px; margin-top: 26px; align-items: start; }
+    .sidebar-panel { background: var(--card); border: 1px solid var(--border); border-radius: 24px; padding: 22px; }
     .side-block + .side-block { margin-top: 24px; }
     .side-lbl { font-size: 13px; font-weight: 700; color: var(--muted); margin-bottom: 12px; }
-    .side-btn {
-      width: 100%; display: flex; align-items: center; justify-content: space-between;
-      background: #0e1012; border: 1px solid var(--border); color: var(--text);
-      padding: 14px 18px; border-radius: 14px; font-size: 15px; font-weight: 700;
-      margin-bottom: 10px; transition: 0.2s;
-    }
-    .side-btn:hover { border-color: #384046; }
+    .side-btn { width: 100%; display: flex; align-items: center; justify-content: space-between; background: var(--card-2); border: 1px solid var(--border); color: var(--text); padding: 14px 18px; border-radius: 14px; font-size: 15px; font-weight: 700; margin-bottom: 10px; transition: 0.2s; }
     .side-btn.active { background: var(--green-soft); border-color: var(--green); color: var(--green); }
-    .check-pill {
-      width: 20px; height: 20px; border-radius: 50%; background: var(--green); color: #04180b;
-      display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 900;
-    }
-
-    /* Крупные карточки товаров */
+    .check-pill { width: 20px; height: 20px; border-radius: 50%; background: var(--green); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 900; }
     .cards-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-    .item-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 24px;
-      padding: 24px; display: flex; flex-direction: column; justify-content: space-between;
-      transition: 0.25s; position: relative; min-height: 320px;
-    }
-    .item-card:hover { transform: translateY(-5px); border-color: #384147; background: var(--card-2); }
-    .item-card.max-card { border-color: rgba(245, 158, 11, 0.55); box-shadow: 0 0 30px rgba(245, 158, 11, 0.14); }
-    .max-ribbon {
-      position: absolute; top: 16px; right: 16px;
-      background: linear-gradient(135deg, #f59e0b, #d97706);
-      color: #fff; font-size: 11px; font-weight: 800; padding: 4px 11px; border-radius: 99px;
-    }
-    .item-art {
-      height: 155px; display: flex; align-items: center; justify-content: center;
-      background: radial-gradient(circle, rgba(255,255,255,0.04), transparent 72%);
-      border-radius: 18px; margin-bottom: 18px; cursor: pointer;
-    }
+    .item-card { background: var(--card); border: 1px solid var(--border); border-radius: 24px; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; transition: 0.25s; position: relative; min-height: 320px; }
+    .item-card:hover { transform: translateY(-5px); border-color: #cbd5e1; box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08); }
+    .item-card.max-card { border-color: #f59e0b; box-shadow: 0 8px 26px rgba(245, 158, 11, 0.15); }
+    .max-ribbon { position: absolute; top: 16px; right: 16px; background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; font-size: 11px; font-weight: 800; padding: 4px 11px; border-radius: 99px; }
+    .item-art { height: 155px; display: flex; align-items: center; justify-content: center; background: #f1f5f9; border-radius: 18px; margin-bottom: 18px; cursor: pointer; }
     .item-art svg { width: 118px; height: 118px; transition: transform 0.25s; }
     .item-card:hover .item-art svg { transform: scale(1.08); }
     .item-name { font-size: 20px; font-weight: 800; margin-bottom: 4px; cursor: pointer; }
     .item-desc { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
     .item-bottom { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .item-price { font-size: 21px; font-weight: 900; }
-    .btn-acquire {
-      background: var(--green); color: #04180b; font-weight: 800; font-size: 14px;
-      padding: 12px 22px; border-radius: 12px; transition: 0.2s;
-    }
-    .btn-acquire:hover { background: var(--green-hover); color: #fff; }
-
-    /* Подвал и модальные окна */
+    .btn-acquire { background: var(--green); color: #fff; font-weight: 800; font-size: 14px; padding: 12px 22px; border-radius: 12px; transition: 0.2s; }
+    .btn-acquire:hover { background: var(--green-hover); }
     .footer { padding: 20px 0 46px; }
-    .footer-inner {
-      background: var(--card); border: 1px solid var(--border); border-radius: 24px;
-      padding: 28px 34px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 24px;
-    }
+    .footer-inner { background: var(--card); border: 1px solid var(--border); border-radius: 24px; padding: 28px 34px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 24px; }
     .footer-nav { display: flex; gap: 24px; font-size: 14px; font-weight: 600; color: var(--muted); }
     .footer-nav button { background: none; color: inherit; font-size: inherit; font-weight: inherit; }
-    .footer-nav button:hover { color: var(--text); }
     .footer-note { max-width: 360px; font-size: 12px; color: var(--muted); }
-
-    .modal {
-      position: fixed; inset: 0; z-index: 100; background: rgba(0, 0, 0, 0.82);
-      display: none; align-items: center; justify-content: center; padding: 18px;
-    }
+    .modal { position: fixed; inset: 0; z-index: 120; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 18px; }
     .modal.open { display: flex; }
-    .modal-box {
-      background: var(--card); border: 1px solid var(--border); border-radius: 24px;
-      padding: 28px; width: 100%; max-width: 480px; position: relative; max-height: 90vh; overflow-y: auto;
-    }
+    .modal-box { background: var(--card); border: 1px solid var(--border); border-radius: 24px; padding: 28px; width: 100%; max-width: 480px; position: relative; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 45px rgba(15, 23, 42, 0.18); }
     .modal-box.wide { max-width: 680px; }
-    .close-x {
-      position: absolute; top: 18px; right: 18px; background: #22272b; color: var(--text);
-      width: 34px; height: 34px; border-radius: 50%; font-weight: 800;
-    }
+    .close-x { position: absolute; top: 18px; right: 18px; background: #f1f5f9; color: var(--text); width: 34px; height: 34px; border-radius: 50%; font-weight: 800; }
     .field-lbl { display: block; font-size: 13px; color: var(--muted); margin: 14px 0 6px; font-weight: 600; }
-    .field-inp {
-      width: 100%; background: #0c0e0f; border: 1px solid var(--border); color: var(--text);
-      padding: 13px 16px; border-radius: 12px; font-size: 15px;
-    }
-    .field-inp:focus { border-color: var(--green); }
+    .field-inp { width: 100%; background: var(--card-2); border: 1px solid var(--border); color: var(--text); padding: 13px 16px; border-radius: 12px; font-size: 15px; }
+    .field-inp:focus { border-color: var(--green); background: #fff; }
     .btn-block { width: 100%; margin-top: 16px; padding: 14px; font-size: 15px; }
-    .order-card { background: #0e1012; border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-top: 14px; font-size: 14px; }
+    .order-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-top: 14px; font-size: 14px; }
     .order-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-    .status-wait { color: #facc15; font-weight: 700; font-size: 13px; }
+    .status-wait { color: #d97706; font-weight: 700; font-size: 13px; }
     .status-done { color: var(--green); font-weight: 700; font-size: 13px; }
-    .admin-reply-box { background: var(--green-soft); border: 1px solid rgba(34, 197, 94, 0.35); color: #dcfce7; padding: 12px 14px; border-radius: 12px; margin-top: 10px; }
+    .admin-reply-box { background: var(--green-soft); border: 1px solid #86efac; color: #14532d; padding: 12px 14px; border-radius: 12px; margin-top: 10px; }
     .reply-row { display: flex; gap: 10px; margin-top: 12px; }
     .reply-row input { flex: 1; }
-    .toast { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(80px); background: #1f2428; border: 1px solid var(--green); color: #fff; padding: 12px 24px; border-radius: 14px; font-size: 14px; font-weight: 600; z-index: 200; transition: 0.3s; opacity: 0; }
+    .toast { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(80px); background: #0f172a; color: #fff; padding: 12px 24px; border-radius: 14px; font-size: 14px; font-weight: 600; z-index: 200; transition: 0.3s; opacity: 0; }
     .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
-
     @media (max-width: 1120px) { .recent-row { grid-template-columns: repeat(4, 1fr); } .cards-grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 860px) { .shop-cols { grid-template-columns: 1fr; } .hero-h1 { font-size: 34px; } .ip-corner-btn { position: static; margin-top: 20px; } }
+    @media (max-width: 860px) { .shop-cols { grid-template-columns: 1fr; } .hero-h1 { font-size: 32px; } .ip-corner-btn { position: static; margin-top: 20px; } .hero-art-bg { opacity: 0.25; } }
     @media (max-width: 560px) { .cards-grid { grid-template-columns: 1fr; } .recent-row { grid-template-columns: repeat(2, 1fr); } }
   </style>
 </head>
 <body>
+  <!-- Контейнер для снежинок -->
+  <div id="snow-wrap"></div>
 
-  <!-- Крупная шапка без левой иконки -->
+  <!-- Шапка без левой иконки -->
   <header class="navbar">
     <div class="container">
       <div class="navbar-box">
@@ -254,32 +182,44 @@
     </div>
   </header>
 
-  <!-- Огромный главный баннер с иллюстрацией сервера и IP в углу -->
+  <!-- Новогодний баннер с мультяшной картинкой и бейджем Вайпа -->
   <section class="hero">
     <div class="container">
       <div class="hero-banner">
         <div class="hero-art-bg">
-          <svg viewBox="0 0 800 400" preserveAspectRatio="xMaxYMid slice">
-            <defs>
-              <linearGradient id="sky_g" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#141e19" stop-opacity="0"/>
-                <stop offset="100%" stop-color="#22c55e" stop-opacity="0.22"/>
-              </linearGradient>
-            </defs>
-            <rect width="800" height="400" fill="url(#sky_g)"/>
-            <polygon points="360,400 500,150 640,400" fill="#18261f"/>
-            <polygon points="520,400 660,110 800,400" fill="#1d3026"/>
-            <polygon points="660,110 622,180 650,170 665,190 698,180" fill="#34d399" opacity="0.55"/>
-            <rect x="430" y="210" width="90" height="190" fill="#121a16" stroke="#22c55e" stroke-opacity="0.25" stroke-width="2"/>
-            <polygon points="420,210 475,155 530,210" fill="#166534"/>
-            <rect x="462" y="245" width="26" height="32" rx="4" fill="#22c55e" opacity="0.7"/>
-            <circle cx="690" cy="80" r="34" fill="#22c55e" opacity="0.18"/>
+          <svg viewBox="0 0 520 360">
+            <!-- Сугробы -->
+            <ellipse cx="360" cy="355" rx="220" ry="45" fill="#ffffff"/>
+            <ellipse cx="180" cy="360" rx="160" ry="35" fill="#f1f5f9"/>
+            <!-- Мультяшная ёлка -->
+            <rect x="332" y="275" width="26" height="45" rx="4" fill="#78350f"/>
+            <polygon points="345,55 265,155 425,155" fill="#16a34a"/>
+            <polygon points="345,105 245,215 445,215" fill="#15803d"/>
+            <polygon points="345,160 225,280 465,280" fill="#166534"/>
+            <!-- Звезда и шарики на ёлке -->
+            <polygon points="345,32 351,46 366,48 355,58 358,72 345,65 332,72 335,58 324,48 339,46" fill="#facc15"/>
+            <circle cx="320" cy="135" r="7" fill="#ef4444"/><circle cx="370" cy="140" r="7" fill="#38bdf8"/>
+            <circle cx="295" cy="195" r="8" fill="#facc15"/><circle cx="390" cy="190" r="8" fill="#f472b6"/>
+            <circle cx="275" cy="255" r="9" fill="#38bdf8"/><circle cx="410" cy="250" r="9" fill="#ef4444"/>
+            <!-- Мультяшный снеговик -->
+            <circle cx="175" cy="295" r="34" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+            <circle cx="175" cy="242" r="24" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+            <circle cx="167" cy="237" r="3" fill="#0f172a"/><circle cx="183" cy="237" r="3" fill="#0f172a"/>
+            <polygon points="175,242 196,246 175,250" fill="#f97316"/>
+            <rect x="157" y="210" width="36" height="12" rx="3" fill="#ef4444"/>
+            <rect x="163" y="194" width="24" height="18" rx="4" fill="#ef4444"/>
+            <!-- Подарки под ёлкой -->
+            <rect x="260" y="292" width="44" height="38" rx="6" fill="#ef4444"/>
+            <rect x="278" y="292" width="8" height="38" fill="#facc15"/>
+            <rect x="385" y="298" width="38" height="32" rx="6" fill="#3b82f6"/>
+            <rect x="400" y="298" width="8" height="32" fill="#ffffff"/>
           </svg>
         </div>
 
         <div class="hero-content">
-          <h1 class="hero-h1">Создай свою легенду в мире SlayTop.</h1>
-          <p class="hero-p">Империи не рождаются — их строят. Выбирай привилегии и услуги, заходи на сервер и побеждай!</p>
+          <div class="wipe-badge">🎄 Вайп 1 декабря в 17:00</div>
+          <h1 class="hero-h1">Зимний сезон на сервере SlayTop!</h1>
+          <p class="hero-p">Успей забрать топовую привилегию к открытию вайпа. Оформляй заявку за 10 секунд и получай ответ админа прямо здесь!</p>
           <span class="hero-tag">Версия 1.21.4 • Пиратка и Лицензия</span>
         </div>
 
@@ -291,7 +231,7 @@
     </div>
   </section>
 
-  <!-- Крупная лента «Последние покупки» -->
+  <!-- Лента «Последние покупки» -->
   <section class="recent-wrap">
     <div class="container">
       <div class="recent-box">
@@ -304,7 +244,7 @@
     </div>
   </section>
 
-  <!-- Основной магазин (левая панель + крупные карточки 3 в ряд) -->
+  <!-- Магазин -->
   <main class="shop-wrap" id="shop">
     <div class="container">
       <h2 class="shop-title">Покупка товаров</h2>
@@ -314,10 +254,7 @@
         <aside class="sidebar-panel">
           <div class="side-block">
             <div class="side-lbl">Выберите сервер</div>
-            <button class="side-btn active">
-              <span>Выживание / Гриферский</span>
-              <span class="check-pill">✓</span>
-            </button>
+            <button class="side-btn active"><span>Выживание / Гриферский</span><span class="check-pill">✓</span></button>
           </div>
           <div class="side-block">
             <div class="side-lbl">Выберите категорию</div>
@@ -326,15 +263,11 @@
             <button class="side-btn" data-cat="services"><span>Услуги</span></button>
           </div>
         </aside>
-
-        <div>
-          <div class="cards-grid" id="products-grid"></div>
-        </div>
+        <div><div class="cards-grid" id="products-grid"></div></div>
       </div>
     </div>
   </main>
 
-  <!-- Подвал -->
   <footer class="footer">
     <div class="container">
       <div class="footer-inner">
@@ -351,14 +284,14 @@
       </div>
     </div>
   </footer>
-  <!-- Окно 1: Покупка товара (Ник + ТГ + Ожидание) -->
+  <!-- Окно 1: Покупка товара -->
   <div class="modal" id="buy-modal">
     <div class="modal-box">
       <button class="close-x" data-close="buy-modal">✕</button>
       <div id="buy-art" style="text-align:center;margin-bottom:10px;"></div>
       <h3 id="buy-title" style="font-size:22px;font-weight:900;"></h3>
       <div id="buy-price" style="font-size:24px;font-weight:900;color:var(--green);margin:4px 0 12px;"></div>
-      <div id="buy-perks" style="font-size:14px;color:#cbd5e1;margin-bottom:14px;"></div>
+      <div id="buy-perks" style="font-size:14px;color:#334155;margin-bottom:14px;"></div>
 
       <form id="buy-form">
         <label class="field-lbl">Ваш игровой никнейм</label>
@@ -381,7 +314,7 @@
     </div>
   </div>
 
-  <!-- Окно 2: Мои заявки (для игрока) -->
+  <!-- Окно 2: Мои заявки -->
   <div class="modal" id="my-orders-modal">
     <div class="modal-box wide">
       <button class="close-x" data-close="my-orders-modal">✕</button>
@@ -423,7 +356,7 @@
     <div class="modal-box">
       <button class="close-x" data-close="rules-modal">✕</button>
       <h3 style="font-size:22px;font-weight:900;margin-bottom:12px;">Правила сервера SlayTop</h3>
-      <ul style="padding-left:18px;font-size:14px;color:#cbd5e1;line-height:1.75;">
+      <ul style="padding-left:18px;font-size:14px;color:#334155;line-height:1.75;">
         <li>1.1 Запрещено использование читов и запрещенных модификаций.</li>
         <li>1.2 Уважайте других игроков и администрацию проекта.</li>
         <li>1.3 Запрещена продажа аккаунтов и доната за реальные деньги.</li>
@@ -437,21 +370,21 @@
     const DB_URL = "https://site-56dcb-default-rtdb.firebaseio.com/";
 
     const ARTS = {
-      phoenix: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#2a1512"/><path d="M50 16 C65 30, 82 40, 74 64 C66 80, 34 80, 26 64 C18 40, 35 30, 50 16 Z" fill="#f97316"/><path d="M50 28 C58 38, 66 46, 61 60 C56 70, 44 70, 39 60 C34 46, 42 38, 50 28 Z" fill="#fde047"/><circle cx="44" cy="48" r="3" fill="#1e1b18"/><circle cx="56" cy="48" r="3" fill="#1e1b18"/></svg>`,
-      overlord: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#261326"/><rect x="28" y="34" width="44" height="40" rx="12" fill="#a855f7"/><path d="M26 36 L34 20 L44 32 L50 18 L56 32 L66 20 L74 36 Z" fill="#facc15"/><circle cx="41" cy="52" r="4" fill="#fff"/><circle cx="59" cy="52" r="4" fill="#fff"/></svg>`,
-      paladin: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#12232e"/><path d="M28 24 L72 24 L72 52 C72 70, 50 82, 50 82 C50 82, 28 70, 28 52 Z" fill="#38bdf8"/><path d="M50 32 L50 66 M36 48 L64 48" stroke="#fef08a" stroke-width="6" stroke-linecap="round"/></svg>`,
-      guardian: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#29121a"/><path d="M24 38 Q50 22 76 38 L70 74 Q50 84 30 74 Z" fill="#1e1b24"/><rect x="33" y="34" width="34" height="36" rx="10" fill="#e2e8f0"/><circle cx="43" cy="49" r="3.5" fill="#dc2626"/><circle cx="57" cy="49" r="3.5" fill="#dc2626"/></svg>`,
-      luxe: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#2b2110"/><circle cx="30" cy="30" r="10" fill="#f59e0b"/><circle cx="70" cy="30" r="10" fill="#f59e0b"/><rect x="26" y="30" width="48" height="44" rx="16" fill="#fbbf24"/><circle cx="41" cy="49" r="3.5" fill="#1c1917"/><circle cx="59" cy="49" r="3.5" fill="#1c1917"/><ellipse cx="50" cy="58" rx="6" ry="4" fill="#fca5a5"/></svg>`,
-      eternity: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#102927"/><polygon points="50,16 74,50 50,84 26,50" fill="#2dd4bf"/><polygon points="50,28 64,50 50,72 36,50" fill="#99f6e4"/></svg>`,
-      kratos: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#291515"/><rect x="30" y="28" width="40" height="46" rx="14" fill="#f8fafc"/><path d="M36 28 L46 74 L54 74 L44 28 Z" fill="#dc2626"/><circle cx="42" cy="48" r="3.5" fill="#0f172a"/><circle cx="58" cy="48" r="3.5" fill="#0f172a"/></svg>`,
-      flower: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#14291b"/><circle cx="50" cy="28" r="13" fill="#f472b6"/><circle cx="70" cy="42" r="13" fill="#fb7185"/><circle cx="63" cy="66" r="13" fill="#f472b6"/><circle cx="37" cy="66" r="13" fill="#fb7185"/><circle cx="30" cy="42" r="13" fill="#f472b6"/><circle cx="50" cy="50" r="14" fill="#facc15"/></svg>`,
-      rabbit: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#1e2229"/><rect x="34" y="14" width="11" height="32" rx="6" fill="#f1f5f9"/><rect x="55" y="14" width="11" height="32" rx="6" fill="#f1f5f9"/><circle cx="50" cy="58" r="22" fill="#f1f5f9"/><circle cx="43" cy="55" r="3" fill="#0f172a"/><circle cx="57" cy="55" r="3" fill="#0f172a"/><circle cx="50" cy="62" r="3.5" fill="#f472b6"/></svg>`,
-      sakura: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#2b1422"/><circle cx="50" cy="28" r="14" fill="#f9a8d4"/><circle cx="70" cy="44" r="14" fill="#f472b6"/><circle cx="62" cy="67" r="14" fill="#f9a8d4"/><circle cx="38" cy="67" r="14" fill="#f472b6"/><circle cx="30" cy="44" r="14" fill="#f9a8d4"/><circle cx="50" cy="50" r="11" fill="#be185d"/></svg>`,
-      summer: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#2b210e"/><circle cx="50" cy="50" r="22" fill="#facc15"/><path d="M50 16 L50 23 M50 77 L50 84 M16 50 L23 50 M77 50 L84 50 M26 26 L31 31 M69 69 L74 74 M74 26 L69 31 M31 69 L26 74" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/><rect x="35" y="45" width="12" height="7" rx="2" fill="#0f172a"/><rect x="53" y="45" width="12" height="7" rx="2" fill="#0f172a"/></svg>`,
-      custom: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#171c2e"/><polygon points="50,18 59,39 82,41 64,56 70,78 50,66 30,78 36,56 18,41 41,39" fill="#818cf8"/><circle cx="50" cy="50" r="10" fill="#e0e7ff"/></svg>`,
-      sponsor: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#10291a"/><polygon points="32,26 68,26 82,44 50,78 18,44" fill="#34d399"/><polygon points="32,26 68,26 50,44" fill="#a7f3d0"/></svg>`,
-      downer: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#2e1f0a"/><path d="M22 66 L28 32 L42 48 L50 24 L58 48 L72 32 L78 66 Z" fill="#fbbf24"/><rect x="22" y="66" width="56" height="10" rx="4" fill="#d97706"/><circle cx="50" cy="48" r="4" fill="#ef4444"/><circle cx="33" cy="53" r="3" fill="#38bdf8"/><circle cx="67" cy="53" r="3" fill="#22c55e"/></svg>`,
-      service: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#15261d"/><rect x="30" y="30" width="40" height="40" rx="12" fill="#22c55e"/><path d="M38 50 L46 58 L63 41" stroke="#051b0d" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+      phoenix: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#ffedd5"/><path d="M50 16 C65 30, 82 40, 74 64 C66 80, 34 80, 26 64 C18 40, 35 30, 50 16 Z" fill="#f97316"/><path d="M50 28 C58 38, 66 46, 61 60 C56 70, 44 70, 39 60 C34 46, 42 38, 50 28 Z" fill="#fde047"/><circle cx="44" cy="48" r="3" fill="#1e1b18"/><circle cx="56" cy="48" r="3" fill="#1e1b18"/></svg>`,
+      overlord: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#f3e8ff"/><rect x="28" y="34" width="44" height="40" rx="12" fill="#a855f7"/><path d="M26 36 L34 20 L44 32 L50 18 L56 32 L66 20 L74 36 Z" fill="#facc15"/><circle cx="41" cy="52" r="4" fill="#fff"/><circle cx="59" cy="52" r="4" fill="#fff"/></svg>`,
+      paladin: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#e0f2fe"/><path d="M28 24 L72 24 L72 52 C72 70, 50 82, 50 82 C50 82, 28 70, 28 52 Z" fill="#0284c7"/><path d="M50 32 L50 66 M36 48 L64 48" stroke="#fef08a" stroke-width="6" stroke-linecap="round"/></svg>`,
+      guardian: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#ffe4e6"/><path d="M24 38 Q50 22 76 38 L70 74 Q50 84 30 74 Z" fill="#1e1b24"/><rect x="33" y="34" width="34" height="36" rx="10" fill="#f8fafc"/><circle cx="43" cy="49" r="3.5" fill="#dc2626"/><circle cx="57" cy="49" r="3.5" fill="#dc2626"/></svg>`,
+      luxe: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#fef3c7"/><circle cx="30" cy="30" r="10" fill="#f59e0b"/><circle cx="70" cy="30" r="10" fill="#f59e0b"/><rect x="26" y="30" width="48" height="44" rx="16" fill="#fbbf24"/><circle cx="41" cy="49" r="3.5" fill="#1c1917"/><circle cx="59" cy="49" r="3.5" fill="#1c1917"/><ellipse cx="50" cy="58" rx="6" ry="4" fill="#fca5a5"/></svg>`,
+      eternity: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#ccfbf1"/><polygon points="50,16 74,50 50,84 26,50" fill="#14b8a6"/><polygon points="50,28 64,50 50,72 36,50" fill="#99f6e4"/></svg>`,
+      kratos: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#fee2e2"/><rect x="30" y="28" width="40" height="46" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/><path d="M36 28 L46 74 L54 74 L44 28 Z" fill="#dc2626"/><circle cx="42" cy="48" r="3.5" fill="#0f172a"/><circle cx="58" cy="48" r="3.5" fill="#0f172a"/></svg>`,
+      flower: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#dcfce7"/><circle cx="50" cy="28" r="13" fill="#f472b6"/><circle cx="70" cy="42" r="13" fill="#fb7185"/><circle cx="63" cy="66" r="13" fill="#f472b6"/><circle cx="37" cy="66" r="13" fill="#fb7185"/><circle cx="30" cy="42" r="13" fill="#f472b6"/><circle cx="50" cy="50" r="14" fill="#facc15"/></svg>`,
+      rabbit: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#e2e8f0"/><rect x="34" y="14" width="11" height="32" rx="6" fill="#ffffff"/><rect x="55" y="14" width="11" height="32" rx="6" fill="#ffffff"/><circle cx="50" cy="58" r="22" fill="#ffffff"/><circle cx="43" cy="55" r="3" fill="#0f172a"/><circle cx="57" cy="55" r="3" fill="#0f172a"/><circle cx="50" cy="62" r="3.5" fill="#f472b6"/></svg>`,
+      sakura: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#fce7f3"/><circle cx="50" cy="28" r="14" fill="#f9a8d4"/><circle cx="70" cy="44" r="14" fill="#f472b6"/><circle cx="62" cy="67" r="14" fill="#f9a8d4"/><circle cx="38" cy="67" r="14" fill="#f472b6"/><circle cx="30" cy="44" r="14" fill="#f9a8d4"/><circle cx="50" cy="50" r="11" fill="#be185d"/></svg>`,
+      summer: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#fef9c3"/><circle cx="50" cy="50" r="22" fill="#facc15"/><path d="M50 16 L50 23 M50 77 L50 84 M16 50 L23 50 M77 50 L84 50 M26 26 L31 31 M69 69 L74 74 M74 26 L69 31 M31 69 L26 74" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/><rect x="35" y="45" width="12" height="7" rx="2" fill="#0f172a"/><rect x="53" y="45" width="12" height="7" rx="2" fill="#0f172a"/></svg>`,
+      custom: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#e0e7ff"/><polygon points="50,18 59,39 82,41 64,56 70,78 50,66 30,78 36,56 18,41 41,39" fill="#6366f1"/><circle cx="50" cy="50" r="10" fill="#e0e7ff"/></svg>`,
+      sponsor: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#d1fae5"/><polygon points="32,26 68,26 82,44 50,78 18,44" fill="#10b981"/><polygon points="32,26 68,26 50,44" fill="#a7f3d0"/></svg>`,
+      downer: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#fef3c7"/><path d="M22 66 L28 32 L42 48 L50 24 L58 48 L72 32 L78 66 Z" fill="#f59e0b"/><rect x="22" y="66" width="56" height="10" rx="4" fill="#d97706"/><circle cx="50" cy="48" r="4" fill="#ef4444"/><circle cx="33" cy="53" r="3" fill="#38bdf8"/><circle cx="67" cy="53" r="3" fill="#22c55e"/></svg>`,
+      service: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#dcfce7"/><rect x="30" y="30" width="40" height="40" rx="12" fill="#16a34a"/><path d="M38 50 L46 58 L63 41" stroke="#ffffff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`
     };
 
     const PRODUCTS = [
@@ -487,6 +420,23 @@
     let currentCat = 'all';
     let selectedProduct = null;
     let activeOrderId = null;
+
+    // Запуск плавно падающих снежинок
+    function initSnow() {
+      const wrap = document.getElementById('snow-wrap');
+      const flakes = ['❄', '❅', '❆', '•'];
+      for (let i = 0; i < 36; i++) {
+        const el = document.createElement('div');
+        el.className = 'snowflake';
+        el.textContent = flakes[i % flakes.length];
+        el.style.left = Math.random() * 100 + 'vw';
+        el.style.fontSize = (10 + Math.random() * 14) + 'px';
+        el.style.opacity = (0.45 + Math.random() * 0.5).toFixed(2);
+        el.style.animationDuration = (7 + Math.random() * 9) + 's';
+        el.style.animationDelay = (-Math.random() * 12) + 's';
+        wrap.appendChild(el);
+      }
+    }
 
     function showToast(msg) {
       const t = document.getElementById('toast');
@@ -713,6 +663,7 @@
         }
       }).catch(() => { document.getElementById('online-count').textContent = '1.21.4'; });
 
+    initSnow();
     renderRecent();
     renderProducts();
     updateAdminUI();
